@@ -2,14 +2,17 @@ import "server-only";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { env } from "@/lib/env";
+import { connectionOptions } from "./connection";
 import * as schema from "./schema";
 
 function connect() {
-  return postgres(env.DATABASE_URL, {
+  const { url, ssl, prepare } = connectionOptions(env.DATABASE_URL, env.DATABASE_SSL);
+  return postgres(url, {
     max: 5,
     idle_timeout: 20,
     connect_timeout: 10,
-    ssl: env.DATABASE_SSL === "disable" ? false : "verify-full",
+    ssl,
+    prepare,
   });
 }
 

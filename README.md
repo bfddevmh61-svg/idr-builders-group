@@ -51,7 +51,7 @@ src/app/admin/            Login and enquiry inbox
 src/components/blocks/    One file per page section (hero, gallery, FAQ, ...)
 src/components/layout/    Header, menus, footer, floating contact buttons
 src/components/ui/        Small shared pieces
-src/db/                   Tables and connection
+src/db/                   Tables and connection (including Supabase settings)
 src/lib/                  Helpers with no database access, and their tests
 src/server/               Queries, sign-in, rate limits and form actions
 src/styles/               Brand colours, shared styles
@@ -70,9 +70,26 @@ A page is a row in `pages` plus an ordered list of rows in `page_blocks`. Each b
 
 The addresses `/renovation/tailing` and `/renovation/demolation` keep their old spelling so that existing links and search results still work.
 
-## Going live
+## Going live on Vercel with Supabase
 
-1. On the server, set `.env` with `SITE_URL=https://your-domain` and a new `APP_SECRET`. For a database on another machine, use `DATABASE_SSL=verify-full`.
+1. In Supabase, open **Connect** and copy the **Transaction pooler** address (port 6543). Put your database password in it, with special characters URL-encoded (`@` becomes `%40`).
+2. Fill the Supabase database from your computer, in PowerShell. These values replace `.env` in that window only:
+
+   ```powershell
+   $env:DATABASE_URL = "postgresql://postgres.PROJECT_REF:PASSWORD@aws-0-REGION.pooler.supabase.com:6543/postgres"
+   $env:DATABASE_SSL = "verify-full"
+   npm run db:setup
+   npm run admin:create
+   ```
+
+3. In Vercel, under **Settings > Environment Variables**, set `DATABASE_URL` (the same address), `SITE_URL` and a new `APP_SECRET`. If Vercel's Supabase integration has already added `POSTGRES_URL`, `DATABASE_URL` is not needed.
+4. Deploy. Run step 2 before the first deployment, because the build reads the pages from the database. After adding a migration, run `npm run db:migrate` the same way before deploying.
+
+Every table has row level security on and no policies, so Supabase's public API keys cannot read them. Keep `.enableRLS()` on any table you add.
+
+## Going live on your own server
+
+1. On the server, set `.env` with `SITE_URL=https://your-domain` and a new `APP_SECRET`. For a database on another machine, leave `DATABASE_SSL` empty or set it to `verify-full`.
 2. Run `npm ci`, `npm run db:setup`, `npm run admin:create`, `npm run build`, then keep `npm start` running with a process manager such as systemd or PM2.
 3. Put a reverse proxy with HTTPS in front. The app listens only on `127.0.0.1:3000`, because its rate limits trust the address the proxy reports:
 
