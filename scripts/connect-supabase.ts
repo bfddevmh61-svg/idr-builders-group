@@ -1,8 +1,10 @@
 /**
  * Connects to Supabase, then creates the tables and content there. Usage: npm run db:supabase
- * The password is typed, used for this run only and never saved. .env is not changed.
+ * The password is typed once. Nothing is written until the setup succeeds; then .env is
+ * pointed at Supabase so the site runs on it.
  */
 import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 import { Writable } from "node:stream";
 import postgres from "postgres";
@@ -48,6 +50,25 @@ function explain(error: unknown) {
   return `${code} ${message}`;
 }
 
+/**
+ * Points .env at Supabase, keeping every other setting, comment and line ending as it is.
+ * DATABASE_SSL is left empty on purpose: a remote database then uses TLS with a certificate
+ * check, which for Supabase means its own root (see src/db/connection.ts).
+ */
+function pointEnvAtSupabase(address: string) {
+  const existing = existsSync(".env") ? readFileSync(".env", "utf8") : "";
+  const newline = existing.includes("\r\n") ? "\r\n" : "\n";
+  let text = existing;
+  for (const [key, value] of Object.entries({ DATABASE_URL: address, DATABASE_SSL: "" })) {
+    // Stops at the line's end without eating it, so CRLF files stay CRLF.
+    const pattern = new RegExp(`^${key}=[^\r\n]*`, "m");
+    const line = `${key}=${value}`;
+    const kept = text ? `${text.replace(/[\r\n]*$/, "")}${newline}` : "";
+    text = pattern.test(text) ? text.replace(pattern, line) : `${kept}${line}`;
+  }
+  writeFileSync(".env", text.endsWith(newline) ? text : `${text}${newline}`);
+}
+
 try {
   console.log("In Supabase, open your project > Connect > Transaction pooler, and copy the address.\n");
   const { user, host, port, database } = parseAddress(await ask("Paste the address: "));
@@ -70,6 +91,11 @@ try {
   const env = { ...process.env, DATABASE_URL: address, DATABASE_SSL: "verify-full" };
   const { status } = spawnSync("npm run db:setup", { shell: true, stdio: "inherit", env });
   if (status !== 0) throw new Error("Connected, but the setup did not finish. See the message above.");
+
+  pointEnvAtSupabase(address);
+  console.log("\n.env now points at Supabase, password included. It is never committed.");
+  console.log("The local database in .postgres is untouched; npm run db:local points .env back at it.");
+
   console.log("\nNow choose the login for your website's /admin page.\n");
   process.exitCode = spawnSync("npm run admin:create", { shell: true, stdio: "inherit", env }).status ?? 1;
 } catch (error) {
