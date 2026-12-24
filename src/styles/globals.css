@@ -1,0 +1,81 @@
+@import "tailwindcss";
+@import "./components.css";
+@import "./chat.css";
+
+/* Brand tokens. Change a colour here and it changes everywhere. */
+@theme {
+  --color-background: hsl(0 0% 100%);
+  --color-foreground: hsl(216 10% 10%);
+  --color-card: hsl(0 0% 100%);
+  --color-primary: hsl(38 63% 36%);
+  --color-primary-foreground: hsl(0 0% 100%);
+  --color-gold: #c99a45;
+  --color-ink: #111315;
+  --color-sand: #f5f2ec;
+  --color-stone: #b9b4aa;
+  --color-muted: hsl(40 31% 94%);
+  --color-muted-foreground: hsl(218 4% 38%);
+  --color-border: hsl(37 24% 87%);
+  --color-whatsapp: rgb(37 211 102);
+
+  --font-sans: var(--font-inter), sans-serif;
+  --font-heading: var(--font-manrope), sans-serif;
+
+  --shadow-sm: 0 1px 3px 0 hsl(216 10% 10% / 0.04), 0 1px 2px -1px hsl(216 10% 10% / 0.03);
+  --shadow-lg: 0 12px 28px -6px hsl(216 10% 10% / 0.07), 0 6px 12px -6px hsl(216 10% 10% / 0.04);
+  --shadow-xl: 0 24px 48px -12px hsl(216 10% 10% / 0.1);
+  --shadow-primary: 0 8px 24px -6px hsl(38 63% 36% / 0.175);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    color-scheme: light;
+    overflow-x: clip;
+  }
+  body {
+    min-height: 100%;
+    overflow-x: clip;
+    background: var(--color-background);
+    color: var(--color-foreground);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p, li {
+    text-wrap: pretty;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+/* Sections fade in as they scroll into view (see reveal-observer.tsx). */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-reveal][data-revealed] {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

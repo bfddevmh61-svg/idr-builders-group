@@ -1,0 +1,157 @@
+@layer components {
+  /* Page sections. Tall sections use less space on small screens. */
+  .section {
+    padding: var(--section-y, 0px) 24px;
+  }
+  .section-tall {
+    padding-block: 48px;
+    @media (min-width: 640px) {
+      padding-block: 96px;
+    }
+    @media (min-width: 1024px) {
+      padding-block: var(--section-y);
+    }
+  }
+
+  .eyebrow {
+    display: inline-block;
+    color: var(--color-primary);
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 0.95rem 1.6rem;
+    border-radius: 2px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s, color 0.2s, background 0.2s;
+  }
+  .btn-primary {
+    background: linear-gradient(90deg, var(--color-primary), var(--color-gold));
+    box-shadow: 0 14px 34px -12px color-mix(in srgb, var(--color-gold) 65%, transparent);
+    color: #fff;
+    &:hover {
+      transform: translateY(-2px);
+    }
+  }
+  .btn-outline {
+    border: 1.5px solid var(--color-border);
+    background: var(--color-card);
+    &:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+  }
+  .btn-outline-light {
+    border: 1.5px solid #ffffff59;
+    color: #fff;
+    &:hover {
+      border-color: var(--color-gold);
+      color: var(--color-gold);
+    }
+  }
+  .btn-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px 32px;
+    border-radius: 999px;
+    background: var(--color-gold);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: opacity 0.2s;
+    &:hover {
+      opacity: 0.88;
+    }
+  }
+  .btn-pill-outline {
+    border: 1px solid #fff;
+    background: transparent;
+  }
+
+  /* Calmer heading used by the tile and banner sections. */
+  .heading-quiet {
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    line-height: 1.12;
+  }
+
+  .text-gradient {
+    padding-right: 0.08em;
+    background: linear-gradient(90deg, var(--gradient-from), var(--gradient-to));
+    background-clip: text;
+    color: transparent;
+  }
+  .text-gradient-light {
+    --gradient-from: var(--color-gold);
+    --gradient-to: color-mix(in srgb, var(--color-gold) 45%, #fff);
+  }
+  .text-gradient-brand {
+    --gradient-from: var(--color-primary);
+    --gradient-to: var(--color-gold);
+  }
+
+  .zoom-image img {
+    transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .zoom-image:hover img {
+    transform: scale(1.06);
+  }
+
+  .hero-shade {
+    background: linear-gradient(
+      100deg,
+      var(--color-ink) 0%,
+      color-mix(in srgb, var(--color-ink) 88%, transparent) 40%,
+      color-mix(in srgb, var(--color-ink) 35%, transparent) 72%,
+      color-mix(in srgb, var(--color-ink) 60%, transparent) 100%
+    );
+  }
+
+  /* Text written in the database (headings, paragraphs, lists). */
+  .rich-text {
+    h2 {
+      margin: 2rem 0 1rem;
+      font-size: 1.875rem;
+      font-weight: 700;
+    }
+    h3 {
+      margin: 1.5rem 0 0.75rem;
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+    p {
+      margin-bottom: 1rem;
+      line-height: 1.75;
+    }
+    ul,
+    ol {
+      margin: 0 0 1rem 1.5rem;
+    }
+    ul {
+      list-style: disc;
+    }
+    ol {
+      list-style: decimal;
+    }
+    strong {
+      font-weight: 600;
+    }
+    a {
+      color: var(--color-primary);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+  }
+}

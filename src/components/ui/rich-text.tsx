@@ -1,0 +1,5 @@
+import { cleanHtml } from "@/lib/html";
+
+export function RichText({ html, className = "" }: { html: string; className?: string }) {
+  return <div className={`rich-text ${className}`} dangerouslySetInnerHTML={{ __html: cleanHtml(html) }} />;
+}
