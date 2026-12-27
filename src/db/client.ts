@@ -6,13 +6,12 @@ import { connectionOptions } from "./connection";
 import * as schema from "./schema";
 
 function connect() {
-  const { url, ssl, prepare } = connectionOptions(env.DATABASE_URL, env.DATABASE_SSL);
+  const { url, ...options } = connectionOptions(env.DATABASE_URL, env.DATABASE_SSL);
   return postgres(url, {
     max: 5,
     idle_timeout: 20,
     connect_timeout: 10,
-    ssl,
-    prepare,
+    ...options,
   });
 }
 

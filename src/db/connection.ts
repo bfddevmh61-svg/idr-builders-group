@@ -13,11 +13,15 @@ export function connectionOptions(databaseUrl: string, sslMode?: "disable" | "ve
   const isSupabase = /\.supabase\.(com|co)$/.test(url.hostname);
   const useTls = sslMode ? sslMode !== "disable" : !isLocal;
 
+  const isTransactionPooler = url.port === TRANSACTION_POOLER_PORT;
+
   return {
     url: url.toString(),
     // Always checks the certificate; Supabase's is signed by its own root.
     ssl: !useTls ? false : isSupabase ? { ca: SUPABASE_CA } : ("verify-full" as const),
     // The transaction pooler does not support prepared statements.
-    prepare: url.port !== TRANSACTION_POOLER_PORT,
+    prepare: !isTransactionPooler,
+    // Nor several queries in flight on one connection: they hang until the statement timeout.
+    max_pipeline: isTransactionPooler ? 1 : 100,
   };
 }

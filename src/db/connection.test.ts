@@ -4,10 +4,11 @@ import { connectionOptions } from "./connection";
 
 const pooler = "postgresql://postgres.ref:pw%40x@aws-0-eu-west-1.pooler.supabase.com:6543/postgres";
 
-test("Supabase pooler: checked TLS, no prepared statements, no extra parameters", () => {
+test("Supabase pooler: checked TLS, no prepared statements or pipelining, no extra parameters", () => {
   const options = connectionOptions(`${pooler}?sslmode=require&supa=base-pooler.x`);
   assert.equal(options.url, pooler);
   assert.equal(options.prepare, false);
+  assert.equal(options.max_pipeline, 1);
   assert.ok(options.ssl && typeof options.ssl === "object" && options.ssl.ca.includes("BEGIN CERTIFICATE"));
 });
 
