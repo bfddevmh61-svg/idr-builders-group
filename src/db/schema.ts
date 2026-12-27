@@ -8,6 +8,9 @@ const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull(
 const updatedAt = () =>
   timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date());
 
+// Row level security is on for every table and no policy exists, so Supabase's public
+// Data API cannot read them. The site connects as the tables' owner, which is not affected.
+
 /* ---------- Website content ---------- */
 
 export const pageStatus = pgEnum("page_status", ["draft", "published"]);
@@ -23,7 +26,7 @@ export const pages = pgTable("pages", {
   sortOrder: integer("sort_order").notNull().default(0),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
-});
+}).enableRLS();
 
 /** The sections of a page, top to bottom. `data` is checked by src/lib/blocks.ts. */
 export const pageBlocks = pgTable(
@@ -38,7 +41,7 @@ export const pageBlocks = pgTable(
     data: jsonb("data").notNull(),
   },
   (t) => [uniqueIndex("page_blocks_page_position").on(t.pageId, t.position)],
-);
+).enableRLS();
 
 export const navLocation = pgEnum("nav_location", ["header", "footer"]);
 
@@ -53,7 +56,7 @@ export const navItems = pgTable(
     position: integer("position").notNull(),
   },
   (t) => [index("nav_items_parent").on(t.parentId)],
-);
+).enableRLS();
 
 /** Company details used across the site. Always exactly one row. */
 export const siteSettings = pgTable(
@@ -78,7 +81,7 @@ export const siteSettings = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [check("site_settings_single_row", sql`${t.id} = 1`)],
-);
+).enableRLS();
 
 /* ---------- Contact form ---------- */
 
@@ -97,7 +100,7 @@ export const enquiries = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("enquiries_status_created").on(t.status, t.createdAt.desc())],
-);
+).enableRLS();
 
 /* ---------- Admin and abuse protection ---------- */
 
@@ -106,7 +109,7 @@ export const adminUsers = pgTable("admin_users", {
   email: text("email").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
   createdAt: createdAt(),
-});
+}).enableRLS();
 
 /** Only a hash of the session token is stored, so a leaked table cannot be used to sign in. */
 export const adminSessions = pgTable(
@@ -117,11 +120,11 @@ export const adminSessions = pgTable(
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   },
   (t) => [index("admin_sessions_user").on(t.userId)],
-);
+).enableRLS();
 
 /** Keys are HMACs, so no IP addresses are stored. */
 export const rateLimits = pgTable("rate_limits", {
   key: text("key").primaryKey(),
   hits: integer("hits").notNull(),
   resetAt: timestamp("reset_at", { withTimezone: true }).notNull(),
-});
+}).enableRLS();

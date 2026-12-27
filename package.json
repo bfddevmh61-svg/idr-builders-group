@@ -15,6 +15,7 @@
     "lint": "eslint .",
     "test": "node --conditions=react-server --import tsx --test src/**/*.test.ts",
     "db:local": "tsx scripts/local-db.ts",
+    "db:supabase": "tsx scripts/connect-supabase.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --conditions=react-server scripts/migrate.ts",
     "db:seed": "tsx --conditions=react-server scripts/seed.ts",
